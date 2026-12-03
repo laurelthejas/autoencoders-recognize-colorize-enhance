@@ -134,3 +134,5 @@ MIT: see [LICENSE](LICENSE). [CIFAR-10](https://www.cs.toronto.edu/~kriz/cifar.h
 
 - [🎨 Diffusion Models: Image Generation and Captioning](https://github.com/laurelthejas/diffusion-models-image-generation-and-captioning): fine-tunes Stable Diffusion for text-to-image and image-to-image, and trains a text-to-image diffusion model from scratch on Fashion-MNIST.
 - [📖🖋️ C-Caption Transformer](https://github.com/laurelthejas/c-caption-transformer): a decoder-only transformer built and trained from scratch that writes short C programs from English captions, with a plan and an explanation.
+- [🧭 Travel Guide Assistant: RAG vs GraphRAG vs Agentic RAG](https://github.com/laurelthejas/travel-guide-assistant): answers questions about 10 city travel guides in three different ways, side by side, running locally on a laptop CPU.
+- [🎙️ State Space Models for Speech: Keyword Spotting and Speech to Text](https://github.com/laurelthejas/state-space-models-speech-recognition): S4D and Mamba-2-style state space models built and trained from scratch, which recognize 35 spoken words and transcribe English speech.
