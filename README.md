@@ -43,7 +43,7 @@ Three encoder-decoder networks trained from random weights on CIFAR-10 in Google
 | 📦&nbsp;`requirements.txt` | The libraries the app needs |
 | 🔒&nbsp;`.streamlit/config.toml` | Keeps the app reachable only from your own computer |
 | 🧪&nbsp;`test/` | AI-generated 32×32 sample images for the app |
-| 🖼️&nbsp;`assets/` | The images in Visual results above: the notebook's feature-extraction results, redrawn from the trained model without smoothing, color and enhancement results on the AI-generated samples, and a screenshot of the app for DETAILS.md |
+| 🖼️&nbsp;`assets/` | The images in Visual results above: the notebook's feature-extraction results, redrawn from the trained model without smoothing, color and enhancement results on the AI-generated samples, two diagrams of how the models work, the loss curves, and a screenshot of the app for DETAILS.md |
 
 The dataset is downloaded at run time. Trained weights are saved to Colab and Google Drive, not to this repository.
 
@@ -57,6 +57,8 @@ All three models have two halves:
 In the feature-extraction model, the only link between the two halves is 128 numbers, about 4% of the 3,072 numbers in an image. These 128 numbers are the features, together called a feature vector or embedding: they are used to recognize the object and to find similar images. They are continuous values describing the whole image, not tokens, which are discrete units from a fixed vocabulary, as in language models. The decoder serves training only. It never sees the original image and does not know what it looks like: its only input is the 128 numbers, from which it tries to redraw the image. Having to make that drawing possible forces the 128 numbers to hold the essentials of the image. The original image is not changed in any way.
 
 The U-Net used for colorization and enhancement adds skip connections, which pass the detail from each encoder step directly to the matching decoder step. The decoder can then keep sharp edges, which colorization and enhancement need.
+
+![Feature extraction: the encoder shrinks the image to 128 numbers, and a classifier gives the class and the 5 most similar images. Colorization and enhancement: the encoder shrinks the grayscale or damaged image, and the decoder grows it back into a color or repaired image, with skip connections passing the fine detail across.](assets/autoencoder_flow.svg)
 
 ## 🚀 Run it
 

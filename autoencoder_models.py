@@ -7,7 +7,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from PIL import Image
+from PIL import Image, ImageOps
 from skimage.color import lab2rgb, rgb2lab
 from skimage.metrics import structural_similarity
 
@@ -116,9 +116,21 @@ class Autoencoders:
         return (x + self.enhancer(x)).clamp(0, 1).cpu()
 
 
+# A picture with more pixels than this is refused instead of filling the memory (a small file can hold a huge picture).
+Image.MAX_IMAGE_PIXELS = 25_000_000
+
+
 def load_image(file):
     """Opens an image file, crops it to a centered square and resizes it to 32 x 32. Returns a 1 x 3 x 32 x 32 tensor."""
-    image = Image.open(file).convert("RGB")
+    image = Image.open(file)
+    image.draft("RGB", (8 * SIZE, 8 * SIZE))          # a large JPEG is read at a smaller size right away
+    image = ImageOps.exif_transpose(image)            # a phone photo is turned the way the phone meant it
+    if image.mode in ("RGBA", "LA", "PA") or "transparency" in image.info:
+        rgba = image.convert("RGBA")                  # transparent parts become white, as they look on a page
+        image = Image.alpha_composite(Image.new("RGBA", rgba.size, (255, 255, 255, 255)), rgba)
+    image = image.convert("RGB")
+    if min(image.size) > 8 * SIZE:                    # shrink early: the result is 32 x 32 anyway
+        image.thumbnail((max(image.size) * 8 * SIZE // min(image.size),) * 2, Image.LANCZOS)
     side = min(image.size)
     left, top = (image.width - side) // 2, (image.height - side) // 2
     image = image.crop((left, top, left + side, top + side))

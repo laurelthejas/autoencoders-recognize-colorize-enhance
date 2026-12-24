@@ -2,6 +2,10 @@
 
 This page explains the three models in `autoencoder.ipynb`: how the encoder and decoder work, how each model is trained, and what each measurement means. For setup steps, see the [README](README.md).
 
+The whole path, with the section that explains each part:
+
+![Training: copies of the 50,000 CIFAR-10 training images, made grayscale or damaged in memory, train the three models with a shared loop; 10,000 test images kept out of training measure them. The app: an image is cropped to a square and resized to 32×32, and the chosen model gives the result.](assets/autoencoder_inside.svg)
+
 ## 🔁 1. Encoder and decoder
 
 ### The idea
@@ -144,6 +148,18 @@ All three models use the same loop:
 
 ⏱️ The full run took about 14 minutes on a T4: 2.5 minutes for the feature model, 6 for the color model, 4 for the enhancement model, and the rest for loading data and measuring.
 
+### The loss curves
+
+![Training loss per epoch for the three models. Feature extraction falls from 0.2078 to 0.0189 over 40 epochs, colorization from 0.0067 to 0.0017 over 30 epochs, and enhancement from 0.0039 to 0.0020 over 15 epochs.](assets/loss_curves.svg)
+
+The loss is the error a model makes on its training images, measured after every epoch. Lower means its outputs are closer to the right answers. Each model has its own kind of error, so the three charts use different scales.
+
+- 🔎 **Feature extraction** falls steeply at first and then keeps improving slowly: from 0.2078 to 0.0189, about 11 times lower, and flattens in the last few epochs.
+- 🎨 **Colorization** falls slowly at first, fastest in the middle of the run, and is flat for the last four epochs: from 0.0067 to 0.0017, a quarter of where it started.
+- ✨ **Enhancement** learns most of its task in the first two epochs (0.0039 to 0.0026), then settles at 0.0020, nearly flat by the end.
+
+The curves show training error only. The test results in sections 2 to 4 come from the 10,000 test images, which the models never train on.
+
 ## 🖥️ 6. The app
 
 `app.py` loads the three trained models from `weights/autoencoders.pt`, using the same model code as the notebook (`autoencoder_models.py`). The page offers the three capabilities as options; for the chosen one, it processes every selected AI-generated sample or uploaded image and shows each result in its own panel. Any image, a sample or an upload, is cropped to a centered square and resized to 32×32 pixels, because the models only work at the size they were trained on. The input image itself is never changed: every result is computed from a copy.
@@ -157,9 +173,11 @@ All three models use the same loop:
   | *My images are already noisy or blurred* | Off: the app damages a copy, repairs it and measures the repair against the original. On: it repairs each image as it is, with no damage added; there is no clean original to compare with, so no scores are shown. |
   | *Blur (pixels)* | The strength of the Gaussian blur, from 0.5 to 1.5 pixels. Higher values spread each pixel further into its neighbors and soften edges more. |
   | *Noise* | The strength of the random noise, as a standard deviation from 0 to 0.10 on a brightness scale of 0 to 1. At 0.10, a typical pixel changes by about a tenth of the full brightness range. |
-  | *Seed* | Chooses the random noise pattern. The same seed and settings give the same damaged copy; another seed gives a new pattern of the same strength. |
+  | *Seed* | The damage includes random noise, and the seed is the number that picks that noise. The same seed and settings give the same damaged copy again, so changing only the blur or only the noise shows exactly what that control does to the repair. A new seed gives a new noise pattern of the same strength. |
 
   The blur and noise sliders stop at the training range, because the model was not trained on stronger damage and its repairs outside that range are not meaningful.
+
+  🎲 Only image enhancement has a seed. Recognition and colorization have no random steps, so they give the same result for the same image every time.
 
   ![The app's image enhancement view: the controls, then a damaged copy, the repair and the original for three AI-generated samples, with PSNR and SSIM](assets/app_enhancement.png)
 
@@ -177,11 +195,18 @@ The sample images in `test/images/` are AI-generated, not photographs: they were
 - **Skip connection:** a direct link from an encoder step to the decoder step of the same size.
 - **Linear classifier:** a classifier that can only separate classes with straight boundaries, so it scores well only if the features already separate them.
 
-## 📚 Credit and sources
+## 📜 References
 
-The dataset and methods used here are the work of their authors, with thanks:
+Dataset and published methods used in this project:
 
-- **Dataset:** [CIFAR-10](https://www.cs.toronto.edu/~kriz/cifar.html) by Alex Krizhevsky, Vinod Nair and Geoffrey Hinton, described in *Learning Multiple Layers of Features from Tiny Images* (Krizhevsky, 2009), downloaded from its [Hugging Face copy](https://huggingface.co/datasets/uoft-cs/cifar10)
-- **Methods:** supervised autoencoders (Le, Patterson and White, 2018), test-time averaging over flipped and shifted views (as in Krizhevsky, Sutskever and Hinton, 2012), U-Net (Ronneberger et al., 2015), denoising autoencoders (Vincent et al., 2008), t-SNE (van der Maaten and Hinton, 2008), SSIM (Wang et al., 2004) and the one-cycle learning rate (Smith, 2018)
-- **Test images:** AI-generated with [Stable Diffusion 1.5](https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5) by CompVis, Stability AI and Runway
-- **Libraries:** PyTorch, scikit-learn, scikit-image, matplotlib and Streamlit
+- **Dataset:** [CIFAR-10](https://www.cs.toronto.edu/~kriz/cifar.html) by Alex Krizhevsky, Vinod Nair and Geoffrey Hinton, described in *Learning Multiple Layers of Features from Tiny Images* (Krizhevsky, 2009): the 50,000 training and 10,000 test images, downloaded from its [Hugging Face copy](https://huggingface.co/datasets/uoft-cs/cifar10).
+- **Methods:**
+  - supervised autoencoders (Le, Patterson and White, 2018), for feature extraction;
+  - test-time averaging over flipped and shifted views (as in Krizhevsky, Sutskever and Hinton, 2012), for recognition;
+  - U-Net (Ronneberger et al., 2015), for colorization and enhancement;
+  - denoising autoencoders (Vincent et al., 2008), for enhancement;
+  - t-SNE (van der Maaten and Hinton, 2008), for the map of features;
+  - SSIM (Wang et al., 2004), for measuring enhancement;
+  - the one-cycle learning rate (Smith, 2018), for training all three models.
+- **Test images:** the 18 samples, AI-generated with [Stable Diffusion 1.5](https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5) by CompVis, Stability AI and Runway.
+- **Libraries:** PyTorch, scikit-learn, scikit-image, matplotlib and Streamlit.

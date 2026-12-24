@@ -1,4 +1,5 @@
 """Streamlit app for the three autoencoders: feature extraction, grayscale to color, and image enhancement."""
+import io
 import os
 from pathlib import Path
 
@@ -28,6 +29,12 @@ DESCRIPTIONS = {
 @st.cache_resource(show_spinner="Loading the models...")
 def load_models(path):
     return am.Autoencoders(path, DEVICE)
+
+
+@st.cache_data(show_spinner=False, max_entries=64)
+def read_upload(data):
+    # Keyed on the file's bytes, so an upload is decoded once, not again after every click.
+    return am.load_image(io.BytesIO(data))
 
 
 def sample_names():
@@ -169,7 +176,10 @@ else:
     files = st.file_uploader("Your images (PNG, JPG or WebP). Each is cropped to a square and resized to 32×32 pixels.",
                              type=["png", "jpg", "jpeg", "webp"], accept_multiple_files=True)
     for file in files or []:
-        chosen.append((am.load_image(file), None, file.name))
+        try:
+            chosen.append((read_upload(file.getvalue()), None, file.name))
+        except Exception:                             # a broken, wrongly named or far too large file
+            st.warning(f"{file.name} could not be read as an image, so it is skipped.")
 
 if not chosen:
     st.info("Choose at least one image.")
