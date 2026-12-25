@@ -67,7 +67,7 @@ Each training image is also flipped left to right at random and shifted by up to
 | Same-class matches | For each test image, how many of the 5 test images with the closest features share its class (chance is about 10%) | 85.9% |
 | Decoder drawings | How close the decoder's drawings are to the originals (PSNR, see the glossary); used only for training | 21.0 dB |
 
-The notebook also draws a map of 2,000 test images with t-SNE, which places images with similar features near each other in two dimensions, and a grid with the first automobile, ship, cat and dog in the test set, each followed by its five closest matches and labelled with its class. Each grid row searches the test images labelled with the class the model recognizes in the query, among six classes (airplane, automobile, ship, truck, cat and dog), and its label shows both the query's true class and the recognized one. A misrecognized query therefore shows matches of the wrong class, visibly. The same-class share above uses no such filter: it ranks all 10,000 test images by their features alone.
+The notebook also draws a map of 2,000 test images with t-SNE, which places images with similar features near each other in two dimensions, and a grid with the first automobile, ship, cat and dog in the test set, each followed by its five closest matches and labeled with its class. Each grid row searches the test images labeled with the class the model recognizes in the query, among six classes (airplane, automobile, ship, truck, cat and dog), and its label shows both the query's true class and the recognized one. A misrecognized query therefore shows matches of the wrong class, visibly. The same-class share above uses no such filter: it ranks all 10,000 test images by their features alone.
 
 Recognition is lowest for cats (78%) and dogs (82%), which CIFAR-10 shows in similar poses and settings, and highest for automobiles (96%) and ships (95%).
 
@@ -165,7 +165,15 @@ The curves show training error only. The test results in sections 2 to 4 come fr
 `app.py` loads the three trained models from `weights/autoencoders.pt`, using the same model code as the notebook (`autoencoder_models.py`). The page offers the three capabilities as options; for the chosen one, it processes every selected AI-generated sample or uploaded image and shows each result in its own panel. Any image, a sample or an upload, is cropped to a centered square and resized to 32×32 pixels, because the models only work at the size they were trained on. The input image itself is never changed: every result is computed from a copy.
 
 - **🔎 Feature extraction:** the classifier gives its three most likely classes from the image's 128 numbers, which the app also lists. Each answer is averaged over 10 views of the image: the image and its mirror image, and four shifts of 2 pixels of each. This test-time averaging raised recognition from 89.4% to 91.0% on the CIFAR-10 test images, and from 14 to 16 of the 18 AI-generated samples, measured with the same trained weights. The model always chooses among its 10 CIFAR-10 classes, even for an image that shows none of them. The five closest samples are the samples of the recognized class, by file name, ranked by cosine similarity between their 128 numbers and the chosen image's; if no sample has that class, all samples are searched.
+
+  ![The app's feature extraction view: an AI-generated red car recognized as automobile at 100%, its three most likely classes and its two closest samples](assets/app_features.png)
+
+  *The app's feature extraction view, running on a laptop CPU. The car is recognized as an automobile at 100%, and its two closest samples are the other two automobiles, with similarities of 0.69 and 0.39. The samples are AI-generated; the classes and scores are the model's actual output.*
 - **🎨 Grayscale to color:** the model receives only the brightness. For a color image, the app also shows the true colors with the PSNR and color strength used in the notebook. An image whose three color channels are equal is treated as grayscale and shown without a comparison.
+
+  ![The app's grayscale-to-color view: the grayscale input, the colorized result and the true colors for three AI-generated samples, with PSNR and color strength](assets/app_colorization.png)
+
+  *The app's grayscale-to-color view, running on a laptop CPU. The colors raise the PSNR for the cat from 23.1 to 23.9 dB and for the dog from 17.0 to 20.3 dB. The red car stays gray, because brightness alone does not show that a car is red. The samples are AI-generated; the colorized images and the scores are the model's actual output.*
 - **✨ Image enhancement:** the app damages a copy of each image with the notebook's method, a blur followed by random noise, and then repairs it, showing the damaged copy, the repair and the original side by side. Four controls set the damage:
 
   | Control | What it does |

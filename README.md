@@ -38,12 +38,12 @@ Three encoder-decoder networks trained from random weights on CIFAR-10 in Google
 |---|---|
 | 📓&nbsp;`autoencoder.ipynb` | The Colab notebook: data, the three models, training and measurements, with the outputs of a T4 run |
 | 📘&nbsp;`DETAILS.md` | How the encoder-decoder models, the training, the measurements and the app work |
-| 🖥️&nbsp;`app.py` | A Streamlit app to try the three trained models on your own computer |
+| 🖥️&nbsp;`app.py` | A Streamlit app to try the three trained models locally |
 | 🧩&nbsp;`autoencoder_models.py` | The notebook's three models and image helpers, used by the app |
 | 📦&nbsp;`requirements.txt` | The libraries the app needs |
-| 🔒&nbsp;`.streamlit/config.toml` | Keeps the app reachable only from your own computer |
+| 🔒&nbsp;`.streamlit/config.toml` | Keeps the app reachable only from the computer it runs on |
 | 🧪&nbsp;`test/` | AI-generated 32×32 sample images for the app |
-| 🖼️&nbsp;`assets/` | The images in Visual results above: the notebook's feature-extraction results, redrawn from the trained model without smoothing, color and enhancement results on the AI-generated samples, two diagrams of how the models work, the loss curves, and a screenshot of the app for DETAILS.md |
+| 🖼️&nbsp;`assets/` | The images in Visual results above: the notebook's feature-extraction results, redrawn from the trained model without smoothing, color and enhancement results on the AI-generated samples, two diagrams of how the models work, the loss curves, and three screenshots of the app for DETAILS.md |
 
 The dataset is downloaded at run time. Trained weights are saved to Colab and Google Drive, not to this repository.
 
@@ -70,7 +70,7 @@ The U-Net used for colorization and enhancement adds skip connections, which pas
 
 ## 🖥️ Use the app
 
-The app runs the three trained models on your own computer, on a CPU or a GPU. Choose one of the three capabilities, then pick AI-generated sample images from `test/images/` or upload your own, one or several at a time; every image is cropped to a square and resized to 32×32 pixels, and each gets its own result panel.
+The app runs the three trained models locally, on a CPU or a GPU. Choose one of the three capabilities, then pick AI-generated sample images from `test/images/` or upload others, one or several at a time; every image is cropped to a square and resized to 32×32 pixels, and each gets its own result panel.
 
 | Capability | What it shows for each image |
 |---|---|
