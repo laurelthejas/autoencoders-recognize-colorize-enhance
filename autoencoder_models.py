@@ -120,15 +120,27 @@ class Autoencoders:
 Image.MAX_IMAGE_PIXELS = 25_000_000
 
 
+def open_rgb(file, draft=None):
+    """Opens an image file as an upright RGB image. Transparent parts become white, as they look on a page, and
+    16-bit images are scaled to 8 bits. With draft, a large JPEG is read at about that size right away."""
+    image = Image.open(file)
+    if draft:
+        image.draft("RGB", (draft, draft))
+    image = ImageOps.exif_transpose(image)            # a phone photo is turned the way the phone meant it
+    if image.mode in ("I;16", "I;16B", "I;16L", "I", "F"):
+        values = np.asarray(image, dtype=np.float64)  # 16-bit values go up to 65,535, so scale them to 0-255
+        if image.mode.startswith("I;16") or values.max() > 255:
+            values = values / 257
+        image = Image.fromarray(values.clip(0, 255).round().astype(np.uint8), "L")
+    if image.mode in ("RGBA", "LA", "PA") or "transparency" in image.info:
+        rgba = image.convert("RGBA")
+        image = Image.alpha_composite(Image.new("RGBA", rgba.size, (255, 255, 255, 255)), rgba)
+    return image.convert("RGB")
+
+
 def load_image(file):
     """Opens an image file, crops it to a centered square and resizes it to 32 x 32. Returns a 1 x 3 x 32 x 32 tensor."""
-    image = Image.open(file)
-    image.draft("RGB", (8 * SIZE, 8 * SIZE))          # a large JPEG is read at a smaller size right away
-    image = ImageOps.exif_transpose(image)            # a phone photo is turned the way the phone meant it
-    if image.mode in ("RGBA", "LA", "PA") or "transparency" in image.info:
-        rgba = image.convert("RGBA")                  # transparent parts become white, as they look on a page
-        image = Image.alpha_composite(Image.new("RGBA", rgba.size, (255, 255, 255, 255)), rgba)
-    image = image.convert("RGB")
+    image = open_rgb(file, 8 * SIZE)                  # a large JPEG is read at a smaller size right away
     if min(image.size) > 8 * SIZE:                    # shrink early: the result is 32 x 32 anyway
         image.thumbnail((max(image.size) * 8 * SIZE // min(image.size),) * 2, Image.LANCZOS)
     side = min(image.size)

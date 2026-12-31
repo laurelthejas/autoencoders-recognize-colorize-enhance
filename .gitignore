@@ -13,6 +13,8 @@ weights/
 *.bin
 data/
 autoencoder_runs/
+autoencoder_v2/
+background_v2/
 
 # Editor / OS
 .vscode/

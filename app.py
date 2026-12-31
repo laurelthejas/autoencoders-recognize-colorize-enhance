@@ -10,7 +10,7 @@ import autoencoder_models as am
 
 ROOT = Path(__file__).parent
 CHECKPOINT = Path(os.environ.get("CHECKPOINT", ROOT / "weights" / "autoencoders.pt"))
-SAMPLES = Path(os.environ.get("SAMPLES", ROOT / "test" / "images"))
+SAMPLES = Path(os.environ.get("SAMPLES", ROOT / "samples"))
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 SHOWN = 160   # display size in pixels for the 32 x 32 images
 
@@ -81,7 +81,7 @@ def feature_result(image, name):
     searched = f"the {recognized} samples"
     if not candidates:
         candidates = [i for i, n in enumerate(names) if n != name]
-        searched = "all samples, since none is labelled with the recognized class"
+        searched = "all samples, since none is labeled with the recognized class"
     if candidates:
         st.markdown("**Closest samples**")
         sample_images, sample_feats = sample_features(models, tuple(names))
@@ -120,7 +120,7 @@ def enhance_result(image, settings, seed):
 
 st.set_page_config(page_title="Autoencoders", page_icon="🧩", layout="wide")
 st.title("🧩 Autoencoders")
-st.caption("Three encoder-decoder networks trained from random weights on CIFAR-10 (32×32 color images). "
+st.caption("Three autoencoders trained from random weights on CIFAR-10 (32×32 color images). "
            "Every image is resized to 32×32 pixels, the size the models were trained on, and shown enlarged, "
            "with each pixel drawn as a small square. The input images themselves are never changed.")
 
@@ -137,7 +137,7 @@ with st.sidebar:
         st.caption("The models know 10 classes: " + ", ".join(models.class_names))
     else:
         st.caption("Models: not found")
-    st.caption("The samples in `test/images/` are AI-generated with Stable Diffusion 1.5, not photographs.")
+    st.caption("The samples in `samples/` are AI-generated with Stable Diffusion 1.5, not photographs.")
 
 if not has_model:
     rel = CHECKPOINT.relative_to(ROOT) if CHECKPOINT.is_relative_to(ROOT) else CHECKPOINT
@@ -166,7 +166,7 @@ chosen = []   # (image, sample file name or None, title)
 if source == SAMPLE_SOURCE:
     names = sample_names()
     if not names:
-        st.info("No sample images found in `test/images/`. Choose *Upload images* instead.")
+        st.info("No sample images found in `samples/`. Choose *Upload images* instead.")
     defaults = [label(n) for n in names if Path(n).stem in ("automobile_1", "cat_1", "dog_1")]
     picked = st.multiselect("AI-generated samples", [label(n) for n in names], default=defaults)
     for n in names:
